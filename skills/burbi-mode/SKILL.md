@@ -29,7 +29,7 @@ Route by what the user wants done now. For a routed task, the first tool action 
 - For a plan-only or design-only request, open the playbook for the underlying change and finish with the plan or design and its evidence.
 - When the selected playbook is Investigation, Review, or Verification, or the request rules out edits or is limited to planning, reporting, or measurement, preserve project files, the checkout and index, and shared state. Output that the project's own build or test commands write to paths version control ignores, such as caches, is allowed. Put disposable probe files outside the project tree. An explicitly requested output file is part of the deliverable. Finish at the requested deliverable.
 - Follow an explicitly named playbook within the task's limits.
-- Keep the playbook on follow-ups with the same outcome. Open the next playbook when the user asks for a different step, including implementation after a review.
+- Keep the playbook on follow-ups with the same outcome. Open the next playbook when the user asks for a different outcome, including implementation after a review.
 - For work outside these routes, use the engineering rules and any reference whose condition applies.
 
 ## Find project context
@@ -43,10 +43,10 @@ After opening any selected playbook, open each reference whose condition applies
 | Condition | Reference |
 | --- | --- |
 | The user asks for work that runs unattended or that they will audit afterward, or asks for a decision log. Also open it when work with several dependent steps matches no playbook. | [Long-running work](references/long-running-work.md) |
-| You are about to write or edit a code comment or project documentation, including to correct what a change made inaccurate, or, with edits in scope, you confirm or change a business rule, contract, or operating constraint a future reader will need | [Comments and documentation](references/comments-and-documentation.md) |
+| You are about to write or edit a code comment or project documentation, including to correct what a change made inaccurate. Also open it when edits are in scope and you confirm or change a business rule, contract, or operating constraint a future reader will need | [Comments and documentation](references/comments-and-documentation.md) |
 | A check needs a running app, device, or external dependency the usual checks do not exercise, or a needed check is blocked. For work that includes publication or deployment, including a push that triggers either, open it before choosing release checks. | [Project verification](references/project-verification.md) |
 | The task asks to plan, write, or update a verification recipe | [Verification recipes](references/verification-recipes.md) |
-| The bug, test, or check involves retries, event order, timed transitions, or recovery, you use generated or formal checks, or you are asked for reviewable CLI or UI evidence | [State and journey verification](references/state-and-journey-verification.md) |
+| The bug, test, or check involves retries, event order, timed transitions, or recovery. Also open it when you use generated or formal checks or you are asked for reviewable CLI or UI evidence | [State and journey verification](references/state-and-journey-verification.md) |
 | The task leaves a shared interface or state ownership decision unresolved and the choice affects dependent callers, Workers, or deployed versions | [Architecture](references/architecture.md) |
 | The user asks to delegate, or you are about to dispatch a subagent. Open it before dispatch. | [Delegation](references/delegation.md) |
 | You coordinate delegated assignments that depend on one another or continue across turns | [Coordination](references/coordination.md) |
