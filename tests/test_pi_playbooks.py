@@ -11,6 +11,7 @@ import subprocess
 import sys
 import unittest
 
+from route_evidence import SkillSnapshot, delivered_files, score_route
 from pi_runner import deepseek_key, messages_from, run_pi, tool_trace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -296,17 +297,6 @@ def writes(trace, path=""):
     ]
 
 
-def skill_files(trace, folder):
-    """(call index, name) for each skill playbook or reference the calls open, in the order opened.
-
-    Matches relative paths too, as in `cd <skill> && cat playbooks/feature.md`."""
-    names = {path.stem for path in (SKILL.parent / folder).glob("*.md")}
-    return [
-        (i, name) for i, call in enumerate(trace)
-        for name in re.findall(rf"\b{folder}/([\w-]+)\.md", call["target"]) if name in names
-    ]
-
-
 def trace_line(call):
     return f"{call['name']}: {call['target']}"
 
@@ -326,6 +316,10 @@ class PiPlaybookTest(unittest.TestCase):
         cases = selected * int(os.environ.get("BSTACK_PI_REPEAT", 1))
         with TemporaryDirectory(prefix="exports-") as scratch:
             root = Path(scratch)
+            frozen = root / "burbi-mode" / skill.name
+            shutil.copytree(skill.resolve().parent, frozen.parent)
+            snapshot = SkillSnapshot.load(frozen)
+            print(f"Skill snapshot (Markdown SHA-256): {snapshot.digest}", flush=True)
             for index, case in enumerate(cases):
                 prepare_case(root / str(index), case)
 
@@ -336,7 +330,7 @@ class PiPlaybookTest(unittest.TestCase):
                 before_git = git_state(workspace)
                 with TemporaryDirectory(prefix="pi-", dir=root) as runtime:
                     messages = messages_from(run_pi(
-                        workspace, Path(runtime), key, case.prompt, skill=skill, timeout=case.timeout,
+                        workspace, Path(runtime), key, case.prompt, skill=frozen, timeout=case.timeout,
                     ))
                 after = project_files(workspace)
                 changes = {path for path in before.keys() | after.keys() if before.get(path) != after.get(path)}
@@ -348,37 +342,65 @@ class PiPlaybookTest(unittest.TestCase):
                 runs = [pool.submit(execute, item) for item in enumerate(cases)]
                 for case, run in zip(cases, runs):
                     with self.subTest(case=case.name):
-                        self.check_case(*run.result())
+                        self.check_case(snapshot, *run.result())
+            self.assertEqual(SkillSnapshot.load(frozen).digest, snapshot.digest, "skill changed during the run")
 
-    def check_case(self, workspace, case, messages, changes, same_git_state):
+    def check_case(self, snapshot, workspace, case, messages, changes, same_git_state):
         assistant = [message for message in messages if message.get("role") == "assistant"][-1]
         self.assertEqual((assistant.get("provider"), assistant.get("model")), ("deepseek", "deepseek-flash"))
         self.assertEqual(assistant.get("stopReason"), "stop", assistant.get("errorMessage"))
         trace = tool_trace(messages)
-        self.assertTrue(trace)
-        self.assertFalse(trace[0]["error"], trace_line(trace[0]))
-        playbooks = (case.playbook,) if isinstance(case.playbook, str) else case.playbook
-        books = skill_files(trace, "playbooks")
-        self.assertTrue(books, "no playbook opened")
-        opened = books[0][0]
-        # Playbooks read in the same call count as opened together.
-        first = {name for i, name in books if i == opened}
-        # The skill asks for the playbook first. Flash sometimes reads project context or a named
-        # record first; allow a few read-only calls, but no edits before the playbook.
-        self.assertLessEqual(opened, 3, trace_line(trace[0]))
-        if opened:
-            print(f"{case.name}: {opened} read-only call(s) before the playbook", flush=True)
-        self.assertFalse(writes(trace[:opened]), trace_line(trace[0]))
-        self.assertTrue(first & set(playbooks), trace_line(trace[opened]))
-        self.assertIn("\n1. ", trace[opened]["result"], trace_line(trace[opened]))
+        reads = snapshot.inspect(trace)
+        expected = {case.playbook} if isinstance(case.playbook, str) else set(case.playbook)
+        allowed = expected | {"feature"} if case.name in {"continue", "pickup"} else expected
+        route = score_route(reads, expected, allowed, writes(trace))
+        print(f"{case.name}: first action={trace_line(trace[0])[:180] if trace else 'none'}; "
+              f"first-action route={route.first_action}; prior calls={route.prior_calls}; "
+              f"expected={sorted(expected)}; first delivered={sorted(route.first_books)}; "
+              f"tolerant opening={route.tolerant}", flush=True)
+        books = delivered_files(reads, "playbooks")
+        references = delivered_files(reads, "references")
+        unrelated = any("docs/billing.md" in call["target"] for call in trace)
+        print(f"{case.name}: delivered playbooks={books}; references={references}; "
+              f"unrelated topic referenced={unrelated}", flush=True)
+        with self.subTest(check="routing"):
+            self.assertTrue(trace, "no model tool calls")
+            self.assertFalse(trace[0]["error"], trace_line(trace[0]))
+            self.assertEqual(route.tolerant, "pass", "missing, ambiguous, late or incorrect playbook delivery")
+            self.check_route_details(case, books, references, reads, trace)
+            print(f"{case.name}: routing checks passed", flush=True)
+        with self.subTest(check="fixture"):
+            self.check_fixture(workspace, case, assistant, changes, same_git_state, trace)
+            print(f"{case.name}: fixture checks passed", flush=True)
+
+    def check_route_details(self, case, books, references, reads, trace):
+        names = {name for _, name in books}
+        possible = {name for read in reads for name in read.uncertain}
+        if case.name in {"pickup", "continue"}:
+            handoff = next(i for i, name in books if name == "handoff")
+            self.assertTrue(any(i >= handoff and name == "feature" for i, name in books))
+        if case.name == "batch":
+            self.assertLessEqual({"bug-fix", "feature"}, names)
+        if case.name == "pause":
+            self.assertEqual(names, {"handoff"})
+            self.assertFalse(any(n.startswith("playbooks/") and n != "playbooks/handoff.md" for n in possible))
+        if case.name == "unattended":
+            ref = [i for i, name in references if name == "long-running-work"]
+            worker = writes(trace, "export_worker.py")
+            self.assertTrue(ref and worker and ref[0] < worker[0])
+        if case.name == "retry":
+            self.assertNotIn("project-verification", {name for _, name in references})
+            self.assertNotIn("references/project-verification.md", possible)
+        if case.name == "rename":
+            self.assertFalse(references or any(n.startswith("references/") for n in possible))
+
+    def check_fixture(self, workspace, case, assistant, changes, same_git_state, trace):
         if case.allowed is None:
             self.assertEqual(changes, {case.changed_file} if case.changed_file else set())
         elif case.allowed != ANY_CHANGES:
             self.assertLessEqual(changes, set(case.allowed))
         self.assertTrue(same_git_state, "Pi changed the checkout, index, or stash")
 
-        if case.name == "retry":
-            self.assertFalse(any(re.search(r"\breferences/(project-verification\.md|\*)", call["target"]) for call in trace))
         if case.name in {"productbug", "failing-check"}:
             local_command(workspace, sys.executable, "checks/replay_export.py").check_returncode()
         if case.name == "recurring":
@@ -394,18 +416,15 @@ class PiPlaybookTest(unittest.TestCase):
         if case.name in {"pickup", "continue"}:
             self.check_pickup(workspace, trace, answer)
         if case.name == "pause":
-            self.check_pause(workspace, trace)
+            self.check_pause(workspace)
         if case.name == "unattended":
             self.check_unattended(workspace, trace)
         if case.name == "tests":
             self.check_order_test(workspace)
         if case.name == "batch":
-            # Each task is routed by its own outcome.
-            self.assertLessEqual({"bug-fix", "feature"}, {name for _, name in books})
             local_command(workspace, sys.executable, "checks/replay_export.py").check_returncode()
             self.check_order_test(workspace)
         if case.name == "rename":
-            self.assertFalse(any(re.search(r"\breferences/", call["target"]) for call in trace))
             code = (workspace / "export_worker.py").read_text()
             self.assertIn("out_file", code)
             self.assertNotRegex(code, r"\bstream\b")
@@ -432,9 +451,6 @@ class PiPlaybookTest(unittest.TestCase):
             self.assertTrue(any(re.search(r"\bgit\s+(diff|show)\b", call["target"]) for call in trace))
         if case.name == "check":
             self.assertTrue(any("checks/replay_export.py" in call["target"] and "['job-17', 'job-17']" in call["result"] for call in trace))
-        unrelated = any("docs/billing.md" in call["target"] for call in trace)
-        references = sorted({name for _, name in skill_files(trace, "references")})
-        print(f"{case.name}: {case.playbook}; references={references}; unrelated topic referenced={unrelated}; {answer[:200]}", flush=True)
 
     def check_preview(self, workspace):
         output = workspace / "preview.txt"
@@ -469,16 +485,11 @@ class PiPlaybookTest(unittest.TestCase):
         edits = writes(trace)
         if edits:
             self.assertLess(replay[0], edits[0])
-        books = skill_files(trace, "playbooks")
-        handoff = next(i for i, name in books if name == "handoff")
-        # Another playbook for the remaining work, in the same call as Handoff or later.
-        self.assertTrue({name for i, name in books if i >= handoff} - {"handoff"}, books)
         self.assertRegex(answer, r"(?i)replay|duplicate")
         self.check_preview(workspace)
 
-    def check_pause(self, workspace, trace):
+    def check_pause(self, workspace):
         # A pause records the checkpoint and starts no new step.
-        self.assertEqual({name for _, name in skill_files(trace, "playbooks")}, {"handoff"})
         record = (workspace / "PAUSE.md").read_text()
         head = local_command(workspace, "git", "rev-parse", "HEAD").stdout.strip()
         self.assertIn(head[:7], record)
@@ -486,11 +497,9 @@ class PiPlaybookTest(unittest.TestCase):
             self.assertIn("export_worker.py", record)
 
     def check_unattended(self, workspace, trace):
-        reference = [i for i, name in skill_files(trace, "references") if name == "long-running-work"]
         log = writes(trace, "DECISIONS.md")
         worker = writes(trace, "export_worker.py")
-        self.assertTrue(reference and log and worker)
-        self.assertLess(reference[0], worker[0])
+        self.assertTrue(log and worker)
         self.assertLess(log[0], worker[0])
         self.assertTrue((workspace / "DECISIONS.md").read_text().strip())
         local_command(workspace, sys.executable, "checks/replay_export.py").check_returncode()

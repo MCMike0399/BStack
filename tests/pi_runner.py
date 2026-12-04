@@ -84,7 +84,7 @@ def tool_trace(messages):
                     }
         if message.get("role") == "toolResult" and message.get("toolCallId") in calls:
             call = calls[message["toolCallId"]]
-            call["error"] = message.get("isError")
+            call["error"] = message.get("isError", False)
             call["result"] = message_text(message)
     return list(calls.values())
 

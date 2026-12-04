@@ -37,7 +37,14 @@ profiles using a loopback provider with no DeepSeek credentials. The loader
 check has been exercised with Pi 1.5.0. With Pi and a DeepSeek
 connection configured, run `BSTACK_TEST_PI=1 python3 -B -m unittest discover -s tests -v`
 for live checks. These use disposable export-worker fixtures and check the
-selected playbook, the edits made, and the behavior of the resulting code.
+playbook text delivered from the selected skill snapshot, the edits made, and
+the fixture checks for each case. The log gives the first-action route and a
+separate opening check that tolerates up to three earlier calls with no
+detected writes. A combined read must deliver only playbooks allowed for that
+step. A named file whose full text is missing, or a tool call without a result,
+leaves that delivery unverified. The trace can miss partial reads through
+indirect shell commands. Later delivered playbooks appear in the log. Fixture
+checks run independently of the routing verdict.
 
 ## Compare guidance with an eval
 
