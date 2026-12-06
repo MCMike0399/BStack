@@ -1,6 +1,6 @@
 # Delegation
 
-Choose the role by what the parent needs back. Roles confer no tools or authority.
+Choose the role by what the parent needs back. Use only the roles the assignment needs. Roles confer no tools or authority.
 
 | Deliverable | Role |
 | --- | --- |
