@@ -12,7 +12,7 @@ Route by what the user wants done now. For a routed task, the first tool action 
 
 | Requested outcome | Playbook |
 | --- | --- |
-| Pause work so another session can resume it, or resume work from another session that you know only through its record, such as notes, a transcript, or a branch. Open this before the playbook for the remaining work | [Handoff](playbooks/handoff.md) |
+| Pause for another session, or resume work you know only from another session’s record. On pickup, open the Handoff playbook before reading that session’s notes, transcript or branch, then route the remaining work | [Handoff](playbooks/handoff.md) |
 | Explain existing behavior or diagnose a correctness failure | [Investigation](playbooks/investigation.md) |
 | Fix incorrect behavior now. This includes a request to explain, fix, and verify a correctness defect; to fix a failing test whose cause is not yet known; or to fix a defect that keeps recurring in the running product | [Bug fix](playbooks/bug-fix.md) |
 | Plan, add, or intentionally change behavior, add tests for existing behavior, update tests for an intended behavior change, or write or update a verification recipe in the repo | [Feature](playbooks/feature.md) |
