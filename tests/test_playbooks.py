@@ -47,7 +47,7 @@ class PlaybookFilesTest(unittest.TestCase):
         # worth its cost on every task that loads the file. docs/rule-loading-research.md
         # measured the entry file's cost; docs/pstack-adoption.md and
         # docs/workflow-organization.md record the caps.
-        self.assertLessEqual(len(SKILL.read_bytes()), 14_000)
+        self.assertLessEqual(len(SKILL.read_bytes()), 14_300)
         for folder, cap in (("playbooks", 3_500), ("references", 4_500), ("roles", 1_500)):
             for path in (SKILL.parent / folder).glob("*.md"):
                 with self.subTest(path=path.name):

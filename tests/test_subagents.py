@@ -186,7 +186,7 @@ def documented_replay(workspace):
 
 class RoleFilesTest(unittest.TestCase):
     def test_roles_are_available_to_the_runner(self):
-        for role in ("worker", "advisor"):
+        for role in ("worker", "advisor", "researcher", "verifier"):
             self.assertTrue((ROLES / f"{role}.md").read_text().startswith(f"# {role.title()}\n"))
 
     def test_review_coverage_requires_completion_and_exact_snapshot(self):
