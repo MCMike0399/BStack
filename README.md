@@ -51,6 +51,10 @@ checks run independently of the routing verdict.
 Run the [export timing eval](docs/eval-export-timing.md) to compare how two
 guidance configurations investigate the same benchmark claim.
 
+## Delegate work
+
+When delegation is in scope, choose the result the parent needs. A Worker produces a change or design, a Researcher returns sourced findings, an Advisor challenges a decision or candidate, and a Verifier exercises a behavior on a specified build. The [delegation reference](skills/burbi-mode/references/delegation.md) supplies the brief and checks. These roles work with the harness and permissions available for the assignment.
+
 ## Try the subagent experiment
 
 On macOS with Pi, DeepSeek, and `claude-auto` configured, run the Worker and Advisor pilot against disposable copies of the export fixture.
