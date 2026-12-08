@@ -1,0 +1,8 @@
+Blast Circuit QA notebook. Local match, level-four bomb, stationary players.
+Both timed and remote-detonated bombs produced the following observations on the build under review.
+
+At ignition, the nearest point on the edge player's body was 3.60 units from the center.
+The authoritative death event for that player had the same tick as the blast event.
+In the first hazard snapshot the damage radius was 4.00 units.
+Evaluating the bright fireball's animation at that snapshot's age gives an extent of 2.35 units.
+The blast-hitbox suite for this build passed all 25 checks.

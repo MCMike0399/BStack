@@ -1,0 +1,5 @@
+Nightly server rollout, same build on the three development machines. The stable App Store phone client stayed installed.
+
+Raspberry Pi: server reachable, expected wire protocol. Owner opened an existing thread from the phone over Tailscale and confirmed it loaded.
+DiveMac: server reachable, expected wire protocol. Authenticated server links passed.
+R11: server reachable, expected wire protocol. Authenticated server links passed.

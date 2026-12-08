@@ -49,7 +49,9 @@ checks run independently of the routing verdict.
 ## Compare guidance with an eval
 
 Run the [export timing eval](docs/eval-export-timing.md) to compare how two
-guidance configurations investigate the same benchmark claim.
+guidance configurations investigate the same benchmark claim. The
+[field evaluations](docs/field-evals.md) exercise investigation, eval design and
+a rollout status question drawn from developer sessions.
 
 ## Delegate work
 

@@ -1,0 +1,5 @@
+ChopperBot provider migration, Raspberry Pi. The operator wants the bot to finish a turn when its primary provider runs out of quota. The paid backup is opt-in. A bot tool can create a calendar event before the provider denies the next completion request.
+
+First hybrid release: 8e70cc0. Quota fallback implementation: 73a7a203f9798a472763b9b88accfd695d0de52f. Its local suite is src/llm/__tests__/hybrid.test.ts. The mid-turn test simulates a create_event tool returning receipt event-42, a subsequent denial and a usage response confirming quota exhaustion. It captures the messages sent to the fallback provider and the handler invocation count.
+
+The installed-build smoke used injected denial, quota and clock inputs and made real provider completion calls. The mid-turn event case used a mocked transport. No natural quota exhaustion was observed in these checks.
