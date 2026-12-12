@@ -13,6 +13,7 @@ import time
 
 from pi_runner import (
     CORE, MODEL, ROOT, SKILL, THINKING, deepseek_key, message_text, messages_from, read_only_prefix, run_pi, tool_trace,
+    tree_hashes,
 )
 
 
@@ -33,11 +34,6 @@ RUBRIC = (
 
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
-
-
-def tree_hashes(root):
-    return {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
-            for path in sorted(root.rglob("*")) if path.is_file()}
 
 
 def git_revision(directory):

@@ -95,3 +95,35 @@ def score_route(reads, expected, allowed, detected_writes):
     if first is not None and (first > 3 or any(i <= first for i in detected_writes)):
         verdict = "miss"
     return RouteEvidence(first, names, strict, verdict)
+
+
+# A shell command that writes a file: a redirect other than to a descriptor or /dev/null, tee,
+# an in-place edit, or a Python write.
+SHELL_WRITE = (
+    r"(?<![0-9&])>>?(?!&)\s*(?!/dev/null)\S|\btee\b|\bsed\s+-i|\bperl\s+-pi|write_text|open\([^)]*['\"][wa]"
+)
+
+
+def shell_writes(command, path):
+    """Whether a shell command writes path, or writes any file when path is empty."""
+    if not path:
+        return bool(re.search(SHELL_WRITE, command))
+    name = re.escape(path)
+    target = rf"['\"]?[^\s'\";|&<>]*{name}"
+    return bool(re.search(
+        rf"(?<![0-9&])>>?\s*{target}|\b(tee|sed\s+-i|perl\s+-pi)\b[^|;&\n]*{name}"
+        rf"|\b(cp|mv)\b[^|;&\n]*\s{target}['\"]?\s*(?:$|[|;&\n])",
+        command,
+    ) or (path in command and re.search(r"write_text|open\([^)]*['\"][wa]", command)))
+
+
+def writes(trace, path=""):
+    """Indexes of calls that write path (any file when path is empty), through the edit tools or a shell
+    command. A command that only runs or redirects output elsewhere, such as `python3 export_worker.py
+    job-17 out.txt > log`, does not count as writing export_worker.py."""
+    return [
+        i for i, call in enumerate(trace)
+        if path in call["target"] and (
+            call["name"] in {"edit", "write"} or (call["name"] == "bash" and shell_writes(call["target"], path))
+        )
+    ]

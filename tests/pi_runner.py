@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,11 @@ SKILL = ROOT / "skills/burbi-mode/SKILL.md"
 MODEL = "deepseek/deepseek-flash"
 THINKING = "low"
 FILE_TOOLS = ("read", "bash", "edit", "write", "grep", "find", "ls")
+
+
+def tree_hashes(root):
+    return {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
+            for path in sorted(root.rglob("*")) if path.is_file()}
 
 
 def deepseek_key():

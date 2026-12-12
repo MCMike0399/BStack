@@ -51,7 +51,11 @@ checks run independently of the routing verdict.
 Run the [export timing eval](docs/eval-export-timing.md) to compare how two
 guidance configurations investigate the same benchmark claim. The
 [field evaluations](docs/field-evals.md) exercise investigation, eval design and
-a rollout status question drawn from developer sessions.
+a rollout status question drawn from developer sessions. The
+[development evals](docs/field-evals.md#grade-development-work) replay agent-written
+fixes and tests against working and broken implementations. The
+[multi-part repairs](docs/field-evals.md#multi-part-repairs) add updater cleanup,
+CI verification and staff order edits with an OpenCode comparison.
 
 ## Delegate work
 

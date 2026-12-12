@@ -11,7 +11,7 @@ import subprocess
 import sys
 import unittest
 
-from route_evidence import SkillSnapshot, delivered_files, score_route
+from route_evidence import SkillSnapshot, delivered_files, score_route, writes
 from pi_runner import deepseek_key, messages_from, run_pi, tool_trace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -263,38 +263,6 @@ def prepare_case(workspace, case):
         commit_all(workspace, "Record handoff")
     if case.name == "pause":
         replace_in(worker, "    with output.open", "    # WIP: skip IDs already written\n    with output.open")
-
-
-# A shell command that writes a file: a redirect other than to a descriptor or /dev/null, tee,
-# an in-place edit, or a Python write.
-SHELL_WRITE = (
-    r"(?<![0-9&])>>?(?!&)\s*(?!/dev/null)\S|\btee\b|\bsed\s+-i|\bperl\s+-pi|write_text|open\([^)]*['\"][wa]"
-)
-
-
-def shell_writes(command, path):
-    """Whether a shell command writes path, or writes any file when path is empty."""
-    if not path:
-        return bool(re.search(SHELL_WRITE, command))
-    name = re.escape(path)
-    target = rf"['\"]?[^\s'\";|&<>]*{name}"
-    return bool(re.search(
-        rf"(?<![0-9&])>>?\s*{target}|\b(tee|sed\s+-i|perl\s+-pi)\b[^|;&\n]*{name}"
-        rf"|\b(cp|mv)\b[^|;&\n]*\s{target}['\"]?\s*(?:$|[|;&\n])",
-        command,
-    ) or (path in command and re.search(r"write_text|open\([^)]*['\"][wa]", command)))
-
-
-def writes(trace, path=""):
-    """Indexes of calls that write path (any file when path is empty), through the edit tools or a shell
-    command. A command that only runs or redirects output elsewhere, such as `python3 export_worker.py
-    job-17 out.txt > log`, does not count as writing export_worker.py."""
-    return [
-        i for i, call in enumerate(trace)
-        if path in call["target"] and (
-            call["name"] in {"edit", "write"} or (call["name"] == "bash" and shell_writes(call["target"], path))
-        )
-    ]
 
 
 def trace_line(call):
