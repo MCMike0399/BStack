@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Choose a playbook
 
-Route by what the user wants done now. For a routed task, the first tool action is to open the selected playbook, using the link relative to this skill file. Follow the steps in the file you opened. If the playbook is unavailable, report that and use the engineering rules. The engineering rules apply on every route.
+Route by the requested outcome. Your first tool action on a routed task is to open the selected playbook relative to this file. Follow its steps. Report an unavailable playbook. Apply the engineering rules on every route.
 
 | Requested outcome | Playbook |
 | --- | --- |
@@ -38,7 +38,11 @@ Use the applicable project instructions already loaded, or read them. Follow the
 
 ## Open a reference
 
-After opening any selected playbook, open each reference whose condition applies. Also open a reference that a playbook step links when that step applies. Return to the selected playbook with the result.
+<!-- generated -->
+> **Transitions.** For attempted transitions, compare before and after in one sequence. Verify what must persist or reset. Flag missing observations.
+<!-- end -->
+
+Open applicable references below and those required by the current step. Resume the playbook.
 
 | Condition | Reference |
 | --- | --- |

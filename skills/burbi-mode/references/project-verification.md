@@ -1,5 +1,9 @@
 # Project verification
 
+> **Evidence.** Verify the action and its effects separately. A snapshot shows state at one instant. If a record ends before an action, report its execution and outcome as unknown unless other evidence settles them.
+
+> **Release checks.** Before each release stage, match its required verdicts to the candidate and target. Hold dependent stages when evidence is missing, stale or failing.
+
 1. **Choose the check.** Identify the affected behavior, the entry point its user or caller uses, and the observable result that would pass. Follow the project’s feature map or verification recipe when it has one. Otherwise find the closest existing test or driver in the repo’s commands, tests, or runbooks. When delegating a check, include the relevant project recipe and pass condition in the brief.
 2. **Sequence release checks.** When shipping is in scope, identify the first action that can trigger publication or deployment, including a push when the project releases from it. Run the acceptance checks that can exercise the candidate before that action. Hold the action if a check required before it fails or is inconclusive. For a check that needs deployment, name the stage where it runs and hold any later stage that requires a passing result. Confirm the running or loaded version on each intended surface before attributing its result to the candidate. Follow the project’s release procedure within the task’s authorization.
 3. **Prepare the surface.** Confirm the revision or build, environment, and prerequisites the check needs. Verify readiness for the intended action. Use disposable inputs when the check writes state. When a dry run or substitute affects authorization or coverage, establish which effects it actually skips.

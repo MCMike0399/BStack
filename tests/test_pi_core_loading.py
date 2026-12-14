@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
 
+from generate_playbooks import instructions
 from pi_runner import message_text
 
 
@@ -115,4 +116,5 @@ class PiCoreLoadingTest(unittest.TestCase):
         user = "\n".join(message_text(message) for message in request["messages"] if message["role"] == "user")
         self.assertIn(PROJECT_MARKER, system)
         self.assertIn("## Choose a playbook", user)
+        self.assertEqual(user.count(instructions()["Transitions"]), 1)
         return system.count(CORE.read_text().strip())

@@ -1,5 +1,13 @@
 # Verification
 
+<!-- generated -->
+> **Recovery.** For retries or interruptions, check the last durable effect before resuming. Watch for delayed or duplicate effects.
+
+> **Evidence.** Verify the action and its effects separately. A snapshot shows state at one instant. If a record ends before an action, report its execution and outcome as unknown unless other evidence settles them.
+
+> **Release checks.** Before each release stage, match its required verdicts to the candidate and target. Hold dependent stages when evidence is missing, stale or failing.
+<!-- end -->
+
 When the check needs a running app, device, or external dependency the usual checks do not exercise, open [Project verification](../references/project-verification.md) before running the check.
 For checks involving retries, event order, timed transitions, recovery, or what persists or resets across a transition, also open [State and journey verification](../references/state-and-journey-verification.md).
 
