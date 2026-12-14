@@ -39,12 +39,21 @@ def trace(messages):
     return calls
 
 
+def skill_body(output):
+    header = '<skill_content name="burbi-mode">\n# Skill: burbi-mode\n\n'
+    if output.startswith(header):
+        content, marker, _ = output[len(header):].partition("\n\nBase directory for this skill: ")
+        return content if marker else None
+    return output
+
+
 def receipt(messages, prompt, body):
     assistants = [m for m in messages if m["info"]["role"] == "assistant"]
     users = [m for m in messages if m["info"]["role"] == "user"]
     calls = trace(assistants)
     loads = [c for c in calls if c["name"] == "skill" and c["target"] == "burbi-mode"]
-    loaded = bool(body and len(loads) == 1 and loads[0]["error"] is False and body in loads[0]["result"])
+    loaded = bool(body and len(loads) == 1 and calls[0] is loads[0]
+                  and loads[0]["error"] is False and skill_body(loads[0]["result"]) == body)
     # OpenCode run may wrap a multiword positional argument in double quotes.
     texts = [p["text"] for user in users for p in user["parts"] if p["type"] == "text"]
     requested = len(users) == 1 and texts in ([prompt], [f'"{prompt}"'])
@@ -59,6 +68,8 @@ def receipt(messages, prompt, body):
         "completed": complete, "expected_input": requested and (loaded if body else not loads),
         "user_text": texts, "skill_loaded": loaded, "calls": calls, "answer": answer,
         "cache_read_tokens": sum(m["tokens"]["cache"]["read"] for m in infos),
+        "input_tokens": sum(m["tokens"].get("input", 0) for m in infos),
+        "output_tokens": sum(m["tokens"].get("output", 0) for m in infos),
         "reported_cost": sum(m["cost"] for m in infos),
     }
 
@@ -74,7 +85,7 @@ def private_tmp(root, executable, credentials):
             "--ro-bind", str(credentials), str(credentials), "--"]
 
 
-def run_opencode(workspace, runtime, request, skill, environment):
+def run_opencode(workspace, runtime, request, skill, environment, *, read_only=False):
     home = runtime / "home"
     config = home / ".config/opencode"
     data = home / ".local/share/opencode"
@@ -94,10 +105,14 @@ def run_opencode(workspace, runtime, request, skill, environment):
         external[str(installed) + "/*"] = "allow"
         body = skill.read_text().split("\n---\n", 1)[-1].strip()
         prompt = "$burbi-mode " + request
+    permissions = {"task": "deny", "external_directory": external}
+    if read_only:
+        permissions = {"*": "deny", "read": "allow", "list": "allow", "skill": "allow",
+                       "external_directory": external}
     (config / "opencode.json").write_text(json.dumps({
         "model": MODEL, "small_model": MODEL, "enabled_providers": ["opencode-go"],
         "instructions": [str(config / "core.md")],
-        "permission": {"task": "deny", "external_directory": external},
+        "permission": permissions,
     }))
     env = {"HOME": str(home), "PATH": os.environ["PATH"], "TMPDIR": str(runtime),
            "PYTHONDONTWRITEBYTECODE": "1", **environment}

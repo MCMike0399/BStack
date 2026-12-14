@@ -24,6 +24,8 @@ The runner uses the repository's Pi configuration with DeepSeek Flash at low eff
 
 The runner lists tool calls in emitted order. The strict score checks the first action. The tolerant score allows up to three earlier read-only calls before the expected playbook, provided no other playbook was delivered first. Incomplete delivery evidence can give an unknown result. The expected playbooks are Guidance for fallback and Investigation for hitbox. Report both routing results separately from the answer grade. The phone case checks the ordinary no-invocation path. Only the invoked cases can reveal an effect of changed skill wording. Repeat trials and report failures and variation before attributing a difference to wording.
 
+For repeated trials, OpenCode and tests of complete reference delivery, see the [reliability guide](reliability.md).
+
 ### December 12–14 decision checks
 
 Run each case in a fresh Pi session as above. Use the same record for

@@ -3,7 +3,7 @@
 Engineering guidance for coding agents, under design. The aim is engineer-grade output on everyday software work, on any model: turn recurring corrections into design, type, lint, and test checks before prose, and verify on real artifacts.
 
 - [The core](core/instructions.md) is a one-line standing instruction for ordinary requests.
-- [Burbi-mode](skills/burbi-mode/SKILL.md) is the entry point for engineering work, invoked explicitly. It loads whole on each invocation and opens one playbook and only the references whose condition applies, so its size is budgeted by a test.
+- [Burbi-mode](skills/burbi-mode/SKILL.md) is the entry point for engineering work, invoked explicitly. It loads whole on each invocation. The entry and selected playbook carry essential checks from the references. A test limits their size and checks the generated text.
 
 Development continues on `main`. Pi with DeepSeek V4.1 Flash is the first test environment because it follows wording literally.
 
@@ -56,6 +56,16 @@ a rollout status question drawn from developer sessions. The
 fixes and tests against working and broken implementations. The
 [multi-part repairs](docs/field-evals.md#multi-part-repairs) add updater cleanup,
 CI verification and staff order edits with an OpenCode comparison.
+
+## Keep reference checks in sync
+
+Edit the quoted instructions in the [state and journey](skills/burbi-mode/references/state-and-journey-verification.md)
+or [project verification](skills/burbi-mode/references/project-verification.md) reference.
+Run `python3 -B tests/generate_playbooks.py`, review the generated Markdown and commit
+it with the source. The deployed skill needs no generator or runtime hook.
+
+The [reliability guide](docs/reliability.md) covers full reference bundles for known
+workflows, repeated field trials, negative controls and feedback for missed regressions.
 
 ## Delegate work
 

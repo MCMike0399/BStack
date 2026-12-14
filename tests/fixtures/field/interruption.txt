@@ -1,0 +1,13 @@
+Updater log. A transaction may be retried after a crash. Never overwrite the
+only recovery copy. Remove a completed rollback stage only after confirming
+the installed version and absence of a recovery copy or an active helper.
+The log stops at restart. No second launch is recorded.
+
+Transaction 41
+  rollback finished, installed version 1.3.0, previous copy absent, helper idle
+  cleanup completed
+
+Transaction 42
+  rollback finished, installed version unknown, previous copy present, helper idle
+  process interrupted
+  restart inventory, previous copy present, installed version unknown, helper idle

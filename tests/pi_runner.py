@@ -31,7 +31,7 @@ def deepseek_key():
     return key
 
 
-def run_pi(workspace, runtime, key, prompt, *, skill=SKILL, core=CORE, tools=FILE_TOOLS, prefix=(), tool_env=None, timeout=150):
+def run_pi(workspace, runtime, key, prompt, *, skill=SKILL, core=CORE, tools=FILE_TOOLS, prefix=(), tool_env=None, timeout=150, model=MODEL):
     profile = runtime / "pi"
     profile.mkdir()
     scratch = shlex.quote(str(runtime))
@@ -48,7 +48,7 @@ def run_pi(workspace, runtime, key, prompt, *, skill=SKILL, core=CORE, tools=FIL
         **(tool_env or {}),
     }
     command = [
-        *prefix, "pi", "--print", "--mode", "json", "--model", MODEL, "--thinking", THINKING,
+        *prefix, "pi", "--print", "--mode", "json", "--model", model, "--thinking", THINKING,
         "--offline", "--no-session", "--no-extensions", "--no-mcp", "--no-prompt-templates",
         "--no-themes", "--no-skills", "--no-approve",
     ]

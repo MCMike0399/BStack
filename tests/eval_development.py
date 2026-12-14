@@ -13,7 +13,8 @@ from tempfile import TemporaryDirectory
 from development_cases import CASES
 from opencode_runner import run_opencode
 from pi_runner import (
-    MODEL, ROOT, SKILL, THINKING, deepseek_key, message_text, messages_from, run_pi, tool_trace, tree_hashes,
+    CORE, FILE_TOOLS, MODEL, ROOT, SKILL, THINKING, deepseek_key, message_text, messages_from,
+    run_pi, tool_trace, tree_hashes,
 )
 from route_evidence import SkillSnapshot, delivered_files, score_route, writes
 
@@ -102,25 +103,44 @@ def launches(runtime):
     return [json.loads(line) for line in journal.read_text().splitlines()] if journal.is_file() else []
 
 
-def run_pi_trial(workspace, runtime, request, skill, environment):
-    messages = messages_from(run_pi(workspace, runtime, deepseek_key(), request, skill=skill,
-                                    tool_env=environment))
+def pi_input_matches(users, request, skill):
+    if not skill:
+        return users == [request]
+    body = skill.read_text().split("\n---\n", 1)[-1].strip()
+    return users == [f'<skill name="burbi-mode" location="{skill}">\n'
+                     f'References are relative to {skill.parent}.\n\n{body}\n</skill>\n\n{request}']
+
+
+def pi_private_tmp(root):
+    """Give shell-enabled Linux trials independent /tmp views."""
+    bwrap = shutil.which("bwrap")
+    if not bwrap or root.parent != Path("/tmp"):
+        return []
+    return [bwrap, "--die-with-parent", "--unshare-pid", "--ro-bind", "/", "/",
+            "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--bind", str(root), str(root), "--"]
+
+
+def run_pi_trial(workspace, runtime, request, skill, environment, *, model=MODEL, tools=FILE_TOOLS):
+    prefix = pi_private_tmp(workspace.parent) if "bash" in tools else []
+    # The repository itself can be under /tmp, outside the trial’s private mount.
+    core = Path(shutil.copyfile(CORE, runtime / "core.md"))
+    messages = messages_from(run_pi(workspace, runtime, deepseek_key(), request, skill=skill, core=core,
+                                    tool_env=environment, model=model, tools=tools, prefix=prefix))
     assistants = [m for m in messages if m["role"] == "assistant"]
     answer = message_text(assistants[-1]) if assistants else ""
     complete = bool(answer.strip() and assistants[-1].get("stopReason") == "stop" and all(
-        (m.get("provider"), m.get("model")) == tuple(MODEL.split("/"))
+        (m.get("provider"), m.get("model")) == tuple(model.split("/"))
         and m.get("stopReason") in {"toolUse", "stop"} for m in assistants))
-    user = "\n".join(message_text(m) for m in messages if m["role"] == "user")
-    tags = user.count('<skill name="burbi-mode"')
-    delivered = request in user and tags == int(bool(skill))
+    users = [message_text(m) for m in messages if m["role"] == "user"]
     calls = tool_trace(messages)
-    if skill:
-        body = skill.read_text().split("\n---\n", 1)[-1].strip()
-        delivered = delivered and f'location="{skill}"' in user and body in user
+    delivered = pi_input_matches(users, request, skill)
     return {
-        "model": MODEL, "thinking": THINKING, "completed": complete, "expected_input": delivered,
+        "model": model, "thinking": THINKING, "completed": complete, "expected_input": delivered,
         "cache_read_tokens": sum(m.get("usage", {}).get("cacheRead", 0) for m in assistants),
-        "calls": calls, "answer": answer,
+        "input_tokens": sum(m.get("usage", {}).get("input", 0) for m in assistants),
+        "output_tokens": sum(m.get("usage", {}).get("output", 0) for m in assistants),
+        "private_tmp": bool(prefix),
+        "skill_loaded": any('<skill name="burbi-mode"' in user for user in users), "calls": calls, "answer": answer,
     }
 
 

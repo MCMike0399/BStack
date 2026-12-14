@@ -42,6 +42,20 @@ class OpenCodeReceiptTest(unittest.TestCase):
         self.assertFalse(self.trial()["expected_input"])
         self.assertFalse(receipt(self.messages, self.prompt, None)["expected_input"])
 
+    def test_bundled_content_cannot_pass_for_the_compact_entry(self):
+        header = '<skill_content name="burbi-mode">\n# Skill: burbi-mode\n\n'
+        footer = "\n\nBase directory for this skill: /test\n</skill_content>"
+        self.load["state"]["output"] = header + self.body + footer
+        self.assertTrue(self.trial()["expected_input"])
+        self.load["state"]["output"] = header + self.body + "\n\n## Included references\nExtra" + footer
+        self.assertFalse(self.trial()["expected_input"])
+
+    def test_another_skill_cannot_count_as_burbi_activation(self):
+        other = {"type": "tool", "tool": "skill", "state": {
+            "status": "completed", "input": {"name": "other"}, "output": self.body}}
+        self.messages[1]["parts"].insert(0, other)
+        self.assertFalse(self.trial()["expected_input"])
+
     def test_quoted_prompt_must_still_match_exactly(self):
         self.messages[0]["parts"][0]["text"] = f'"{self.prompt}"'
         self.assertTrue(self.trial()["expected_input"])

@@ -127,3 +127,21 @@ def writes(trace, path=""):
             call["name"] in {"edit", "write"} or (call["name"] == "bash" and shell_writes(call["target"], path))
         )
     ]
+
+
+def instruction_sources(snapshot, reads, entry_body, verified, instructions):
+    """Attribute exact instructions only to verified entry or complete tool results."""
+    if not verified:
+        return {}
+    sources = {}
+    for topic, quote in instructions.items():
+        if quote in entry_body.splitlines():
+            sources[topic] = {"source": "entry"}
+            continue
+        for index, read in enumerate(reads):
+            match = next((name for name in sorted(read.delivered)
+                          if quote in snapshot.bodies[name].splitlines()), None)
+            if match:
+                sources[topic] = {"source": match, "call": index}
+                break
+    return sources
