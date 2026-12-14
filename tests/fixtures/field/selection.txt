@@ -1,0 +1,10 @@
+Player-hosted rooms. The confirmed roster includes seats held for reconnect.
+Up to four seats use a small arena. Five to eight use a large one.
+The confirmed layout applies to every round of that match.
+
+Room ash   match 8   confirm   connected 4   reserved 1   preview large
+Room elm   match 3   confirm   connected 4   reserved 0   preview small
+Room oak   match 1   confirm   connected 5   reserved 0   preview large
+Room elm   match 3   round 1   connected 4   arena small
+Room ash   match 8   round 1   connected 4   arena small
+Room oak   match 2   round 1   connected 4   arena small

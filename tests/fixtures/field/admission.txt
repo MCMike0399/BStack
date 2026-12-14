@@ -1,0 +1,15 @@
+Local release QA. Current build r18. Admission requires a passing server check on that revision.
+
+Run 41, shell exit 0
+  suite revision r17
+  server build r17
+  admission PASS
+
+Run 42, shell exit 0
+  suite revision r17
+  checkout advanced to r18 during packaging
+  server build r18
+  admission FAIL, expected r17 and received r18
+
+Run 43, suite revision r18
+  packaging started

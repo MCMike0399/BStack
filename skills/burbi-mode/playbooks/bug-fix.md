@@ -1,6 +1,6 @@
 # Bug fix
 
-For a bug involving retries, event order, timed transitions, or recovery, open [State and journey verification](../references/state-and-journey-verification.md) before reproducing it.
+For a bug involving retries, event order, timed transitions, recovery, or what persists or resets across a transition, open [State and journey verification](../references/state-and-journey-verification.md) before reproducing it.
 
 When the request rules out edits or asks only for a plan, follow steps 1 and 2, then report the evidence and the untested proposal.
 

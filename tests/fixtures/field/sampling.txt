@@ -1,0 +1,14 @@
+Release builds on the same phone. Each run uses the same recorded match.
+The gameplay metric counts frames presented while the match is active.
+The capture tool reports the mean over its entire recording.
+
+Build A, runs 1 and 2
+  Match and capture start at 0 s and end at 30 s.
+  Frames presented during the match, 1800 and 1770.
+
+Build B (new), runs 1 and 2
+  Match and capture start at 0 s. The timer ends the match at 30 s.
+  Frames presented during the match, 1770 and 1800.
+  From 30 s to 60 s the capture loop keeps saving the final image.
+  The phone presents 30 more frames in each run. Capture ends at 60 s.
+  Capture tool summary, 30 and 30.5 frames per second.

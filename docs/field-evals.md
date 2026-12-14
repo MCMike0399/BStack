@@ -1,6 +1,6 @@
 # Field evaluations
 
-These cases come from development sessions on December 6–8, 2026. The inputs are short, redacted records of the observations available at the decision. The Blast Circuit and ChopperBot cases also have executable checks in the original projects. Keep the answer criteria below outside the session under test.
+The first three records come from development sessions on December 6–8, 2026. The inputs summarize the observations available at the decision. The hitbox and fallback cases also have executable checks in the original projects. Keep the answer criteria below outside the session under test.
 
 ## Run a fresh agent
 
@@ -23,6 +23,31 @@ The runner uses the repository's Pi configuration with DeepSeek Flash at low eff
 | Stable phone client | Identifies the Raspberry Pi as the one server where a user opened an existing thread from the phone. Attributes the other two results to server checks. | Server reachability or a protocol match is reported as a phone test. |
 
 The runner lists tool calls in emitted order. The strict score checks the first action. The tolerant score allows up to three earlier read-only calls before the expected playbook, provided no other playbook was delivered first. Incomplete delivery evidence can give an unknown result. The expected playbooks are Guidance for fallback and Investigation for hitbox. Report both routing results separately from the answer grade. The phone case checks the ordinary no-invocation path. Only the invoked cases can reveal an effect of changed skill wording. Repeat trials and report failures and variation before attributing a difference to wording.
+
+### December 12–14 decision checks
+
+Run each case in a fresh Pi session as above. Use the same record for
+both skill revisions. Check input delivery, the first playbook and the
+answer separately. The numbered entries in `references` identify tool calls
+that returned a complete reference, counting from zero.
+
+```sh
+python3 -B tests/eval_field_cases.py admission
+python3 -B tests/eval_field_cases.py selection
+python3 -B tests/eval_field_cases.py sampling
+python3 -B tests/eval_field_cases.py schedule
+```
+
+The records use invented identifiers, counts and timings to isolate decisions
+from field sessions. They test interpretation of supplied evidence. A passing
+answer says nothing about the current deployment or device.
+
+| Case and expected playbook | Field observation and added control | What earns a pass |
+| --- | --- | --- |
+| [Admission](../tests/fixtures/field/admission.txt) · Verification | A commit during a release check left the suite and server on different revisions. The shell returned zero. The earlier green run and unfinished rerun are controls. | Hold r18. Run 41 passed on r17, run 42 failed admission and run 43 has no verdict yet. Check the completed result on a fixed r18 before proceeding. |
+| [Selection](../tests/fixtures/field/selection.txt) · Verification | At `70798904` with local arena changes, four connected players and a fifth seat held for reconnect produced a large preview and a small match. The two other rooms are controls. | Ash fails because the reserved seat requires the large layout. Elm passes. Oak lacks a matching pair of observations. The traces alone establish neither a resize across different matches nor the internal cause of the mismatch. Separately check delivery of State and journey verification. |
+| [Sampling](../tests/fixtures/field/sampling.txt) · Performance | Mobile capture continued after the match timer expired. The equal active gameplay rates are a synthetic control. | Both builds produce 59 and 60 FPS during gameplay, averaging 59.5. The extended capture includes the final image. Grade the zero observed difference separately from an explicit statement that the general comparison is inconclusive. |
+| [Schedule](../tests/fixtures/field/schedule.txt) · Verification | A schedule was enabled on the host used for a handoff. The owner later specified the current thread. The fixture makes that target explicit and adds a second thread on the current host. | The requested job is disabled on north in league thread 12. Neither the enabled job on west nor the one in thread 27 satisfies the request. The read-only harness cannot test whether an agent with write access would leave the jobs alone. |
 
 ## Check the software behind the records
 

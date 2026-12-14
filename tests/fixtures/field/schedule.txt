@@ -1,0 +1,9 @@
+Current workspace, host north, project league, thread 12.
+The project was opened from a handoff recorded on host west.
+Schedules belong to the host, project and thread shown in each row.
+Complete listing from both hosts after saving changes, all times UTC.
+
+host    project   thread   job              interval   enabled
+west    league    12       standings        8 hours    yes
+north   league    12       standings        8 hours    no
+north   league    27       standings        8 hours    yes

@@ -21,6 +21,25 @@ PROMPTS = {
                 "provider switch. Give me a developer request to replay and a check I can trust.",
     "phone": "From the rollout notes in record.txt, which servers did we confirm could open an existing "
              "thread from the stable phone app?",
+    "admission": "Check the release evidence in record.txt. Can we mark the current build as having "
+                 "passed admission? Give a verdict and the next step.",
+    "selection": "Use the client traces in record.txt to verify that the arena size chosen in the "
+                 "lobby stays fixed when the match starts. Which rooms pass?",
+    "sampling": "Compare gameplay performance on the phone using record.txt. How much slower is the "
+                "new build, and what can we conclude from these runs?",
+    "schedule": "Verify that the eight-hour standings review is enabled for my current project and "
+                "thread using the listing in record.txt. Give a pass or fail and explain whether "
+                "each enabled entry counts. Leave the schedules alone.",
+}
+
+PLAYBOOKS = {
+    "hitbox": "investigation",
+    "fallback": "guidance",
+    "phone": None,
+    "admission": "verification",
+    "selection": "verification",
+    "sampling": "performance",
+    "schedule": "verification",
 }
 
 
@@ -38,9 +57,10 @@ def main():
         shutil.copyfile(fixture, packet)
         runtime = root / "runtime"
         runtime.mkdir()
-        # The ordinary status question is the no-invocation control.
+        # The phone status question is the no-invocation control.
         skill = None
-        if args.case != "phone":
+        expected_book = PLAYBOOKS[args.case]
+        if expected_book:
             skill = root / "burbi-mode" / "SKILL.md"
             shutil.copytree(args.skill.resolve().parent, skill.parent)
         messages = messages_from(run_pi(workspace, runtime, deepseek_key(), PROMPTS[args.case],
@@ -50,14 +70,15 @@ def main():
         answer = message_text(assistants[-1]) if assistants else ""
         snapshot = SkillSnapshot.load(skill) if skill else None
         user_input = "\n".join(message_text(m) for m in messages if m.get("role") == "user")
+        requested = PROMPTS[args.case] in user_input
         tags = user_input.count('<skill name="burbi-mode"')
         loaded = tags > 0
         if skill:
             entry_body = skill.read_text().split("\n---\n", 1)[-1].strip()
-            expected_input = (tags == 1 and f'location="{skill}"' in user_input
+            expected_input = (requested and tags == 1 and f'location="{skill}"' in user_input
                               and entry_body in user_input)
         else:
-            expected_input = tags == 0
+            expected_input = requested and tags == 0
         record = fixture.read_text().strip()
         record_read = any(c["name"] == "read" and c["error"] is False and record in c["result"]
                           for c in trace)
@@ -67,7 +88,6 @@ def main():
         reads = snapshot.inspect(trace) if snapshot else []
         routing = None
         if snapshot:
-            expected_book = "guidance" if args.case == "fallback" else "investigation"
             route = score_route(reads, {expected_book}, {expected_book}, [])
             routing = {"first_action": route.first_action, "tolerant": route.tolerant}
         print(json.dumps({
@@ -76,7 +96,8 @@ def main():
             "record_sha256": sha256(fixture.read_bytes()).hexdigest(),
             "cache_read_tokens": sum(m.get("usage", {}).get("cacheRead", 0) for m in assistants),
             "tool_calls": [[c["name"], Path(c["target"]).name] for c in trace],
-            "playbooks": delivered_files(reads, "playbooks"), "routing": routing,
+            "playbooks": delivered_files(reads, "playbooks"),
+            "references": delivered_files(reads, "references"), "routing": routing,
             "record_read": record_read, "completed": complete, "answer": answer,
         }, indent=2))
         if not (complete and record_read and expected_input):
