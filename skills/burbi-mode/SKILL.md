@@ -8,33 +8,34 @@ disable-model-invocation: true
 
 ## Choose a playbook
 
-Route by the requested outcome. Your first tool action on a routed task is to open the selected playbook relative to this file. Follow its steps. Report an unavailable playbook. Apply the engineering rules on every route.
+Route by outcome. Choose the first matching branch and row. Your first tool action must open that playbook relative to this file. Follow it. Report an unavailable playbook. Always apply the engineering rules.
 
-| Requested outcome | Playbook |
-| --- | --- |
-| Pause for another session, or resume work you know only from another session’s record. On pickup, open the Handoff playbook before reading that session’s notes, transcript or branch, then route the remaining work | [Handoff](playbooks/handoff.md) |
-| Explain existing behavior or diagnose a correctness failure | [Investigation](playbooks/investigation.md) |
-| Fix incorrect behavior now. This includes a request to explain, fix, and verify a correctness defect; to fix a failing test whose cause is not yet known; or to fix a defect that keeps recurring in the running product | [Bug fix](playbooks/bug-fix.md) |
-| Plan, add, or intentionally change behavior, add tests for existing behavior, update tests for an intended behavior change, or write or update a verification recipe in the repo | [Feature](playbooks/feature.md) |
-| Change code structure while preserving behavior | [Refactor](playbooks/refactor.md) |
-| Plan, analyze, or carry out a transition, upgrade a dependency or toolchain, or build a converter for existing data or state, even as a new script | [Migration](playbooks/migration.md) |
-| Measure, diagnose, or improve speed or resource use | [Performance](playbooks/performance.md) |
-| Try options in a disposable design exercise or compare behavior through a prototype | [Prototype](playbooks/prototype.md) |
-| Assess a diff or proposed change, including a guidance diff, and report findings | [Review](playbooks/review.md) |
-| Run checks or exercise behavior and report a verdict | [Verification](playbooks/verification.md) |
-| Stop a kind of wrong change that agents or contributors keep making, even when the request names an instruction as the remedy | [Recurring mistake](playbooks/recurring-mistake.md) |
-| Write or revise instructions that agents load, such as a skill, playbook, agent instruction file, or delegate role, or evaluate how agents follow them | [Guidance](playbooks/guidance.md) |
+| Branch | What the user wants now | Playbook |
+| --- | --- | --- |
+| 1. Session | Pause for another session or resume from its record alone. On pickup open this before reading its notes, transcript or branch, then route what remains | [Handoff](playbooks/handoff.md) |
+| 2. Assessment | Findings on a diff or proposal, including guidance | [Review](playbooks/review.md) |
+| 2. Assessment | Measure, diagnose or improve speed or resource use. For a verdict based on measurements use Verification | [Performance](playbooks/performance.md) |
+| 2. Assessment | Try disposable designs or compare behavior through a prototype | [Prototype](playbooks/prototype.md) |
+| 3. Agent work | Stop agents or contributors repeating a wrong change, even via instructions | [Recurring mistake](playbooks/recurring-mistake.md) |
+| 3. Agent work | Write or revise agent instructions, skills, playbooks or roles, or evaluate adherence | [Guidance](playbooks/guidance.md) |
+| 4. Change | Plan, analyze or carry out a transition of data or systems, upgrade tools or dependencies, or build a converter for existing data or state, even as a new script | [Migration](playbooks/migration.md) |
+| 4. Change | Fix a defect, including recurring product failures and unexplained failing tests, even when also asked to explain and verify | [Bug fix](playbooks/bug-fix.md) |
+| 4. Change | Restructure code while preserving behavior | [Refactor](playbooks/refactor.md) |
+| 4. Change | Add or intentionally change behavior, add coverage, adapt tests to intended changes or write or update a verification recipe | [Feature](playbooks/feature.md) |
+| 5. Answer | Decide if a requirement holds or an action is safe. Check records or run checks. If asked whether and why, start with the verdict | [Verification](playbooks/verification.md) |
+| 5. Answer | Explain behavior or diagnose a cause without fixing it | [Investigation](playbooks/investigation.md) |
 
-- When a request lists separate tasks or review comments, route each by its own requested outcome. Steps toward one outcome are one task.
-- For a plan-only or design-only request, open the playbook for the underlying change and finish with the plan or design and its evidence.
-- When the selected playbook is Investigation, Review, or Verification, or the request rules out edits or is limited to planning, reporting, or measurement, preserve project files, the checkout and index, and shared state. Output that the project's own build or test commands write to paths version control ignores, such as caches, is allowed. Put disposable probe files outside the project tree. An explicitly requested output file is part of the deliverable. Finish at the requested deliverable.
-- Follow an explicitly named playbook within the task's limits.
-- Keep the playbook on follow-ups with the same outcome. Open the next playbook when the user asks for a different outcome, including implementation after a review.
-- For work outside these routes, use the engineering rules and any reference whose condition applies.
+“Why did cleanup fail?” asks for a cause. “Can we clean up?” asks for a verdict. “Fix cleanup” asks for a correction. “Review the cleanup patch” asks for findings. “Stop contributors breaking cleanup again” asks for prevention.
+
+- Honor a named playbook within scope. Route separate tasks or review comments individually. Keep steps for one outcome together.
+- For plan-only or design-only requests, route the underlying work and stop at the plan or design with evidence.
+- For Investigation, Review, Verification and tasks limited to planning, design, reporting, measurement or no edits, preserve project files, checkout, index and shared state. Allow explicitly requested outputs and ignored artifacts from project builds or tests. Keep disposable probe files outside the project.
+- Keep the route on follow-ups unless the outcome changes. Then open the new playbook, including for implementation after review.
+- Without a match, use the engineering rules and applicable references.
 
 ## Find project context
 
-Use the applicable project instructions already loaded, or read them. Follow the routing entry for the affected area. Read another topic only when the selected docs or code implicate it. Without project guidance, find the entry point and checks in nearby code and configuration. Verify claims about current behavior against code or an authorized observation.
+Follow project instructions and the routing entry for the affected area. Read other topics only when implicated. Without guidance, find the entry point and checks in nearby code and configuration. Verify current behavior against code or an authorized observation.
 
 ## Open a reference
 
@@ -57,11 +58,11 @@ Open applicable references below and those required by the current step. Resume 
 
 ## Carry the work through
 
-Take the next clear in-scope step and check its result. Settle implementation choices within scope. Ask the user, or the parent when delegated, for decisions they own that the evidence leaves open. Stage, commit, or publish only when the task authorizes it. If a prerequisite is missing, pause what depends on it and continue independent in-scope work toward the goal. When progress stops, report the last verified result, the blocker and what would let work resume.
+Take and check the next clear in-scope step. Settle in-scope implementation choices. Ask the user or delegating parent for unresolved decisions they own. Stage, commit or publish only as authorized. Pause only work blocked by missing prerequisites. Continue independent in-scope work. If blocked, report the last verified result, blocker and restart condition.
 
 ## Engineering rules
 
-1. Choose the smallest scope that meets the goal. Name the observable result and where the user or caller expects it. Verify it there before claiming success. Say what remains unverified.
+1. Choose the smallest scope that meets the goal. Name the observable result and where the user or caller expects it. Verify it there before claiming success. Say what remains unverified. Ground consequential claims in observations. Separate deductions, hypotheses and unknowns. If a plausible alternative could change a diagnosis or recommendation, name it and run a distinguishing check when feasible and authorized. Leave only the disputed conclusion open. State decisive results directly. Recommend only actions safe under the remaining possibilities.
 2. Before changing stateful logic, identify the state, its writers and what must stay true. If flags or scattered conditionals imply the states, name them and their allowed transitions first. Restructure only when the task calls for it.
 3. Stop before a step that needs approval you lack and name the missing approval. Continue only authorized work that does not depend on it. Do not reach the blocked result another way.
 4. When you find the same kind of mistake twice, prevent it at the first level that can catch it: design that removes the wrong path, a type the checker rejects, lint or CI, then a test. Add an instruction only when none can. When the remedy is outside the task, propose it instead of adding it.

@@ -14,7 +14,7 @@ TOPICS = {
     "Recovery": (STATE, ("bug-fix", "feature", "investigation", "migration", "verification", "review")),
     "Regression tests": (STATE, ("bug-fix", "feature")),
     "Evidence": ("project-verification", ("investigation", "verification", "review")),
-    "Release checks": ("project-verification", ("feature", "migration", "verification", "review")),
+    "Release checks": ("project-verification", ("feature", "investigation", "migration", "verification", "review")),
 }
 QUOTE = re.compile(r"> \*\*([\w ]+)\.\*\* \S.*")
 RESERVED = re.compile(r"^[ \t]*>[^\S\n]*\*\*([^*\n]+)\.\*\*", re.M)
