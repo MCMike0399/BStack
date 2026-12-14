@@ -66,6 +66,8 @@ it with the source. The deployed skill needs no generator or runtime hook.
 
 The [reliability guide](docs/reliability.md) covers full reference bundles for known
 workflows, repeated field trials, negative controls and feedback for missed regressions.
+[Routing and claim checks](docs/reliability.md#check-routing-and-evidence-separately)
+compare English and Spanish requests and grade individual conclusions against numbered evidence.
 
 ## Delegate work
 

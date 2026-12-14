@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
+from claim_cases import DEV, HOLDOUT
 from eval_development import run_pi_trial
 from generate_playbooks import instructions
 from opencode_runner import run_opencode
@@ -46,11 +47,23 @@ PLAYBOOKS = {
 }
 
 
+PACKETS = {f"audit-{name}": packet for name, packet in (DEV | HOLDOUT).items()}
+for name, packet in PACKETS.items():
+    PROMPTS[name] = packet.request()
+    PLAYBOOKS[name] = "verification"
+
+
+def record_bytes(case):
+    if case in PACKETS:
+        return PACKETS[case].record().encode()
+    return (ROOT / f"tests/fixtures/field/{case}.txt").read_bytes()
+
+
 def trial(case, root, entry, harness):
     workspace = root / "workspace"
     workspace.mkdir()
     packet = workspace / "record.txt"
-    shutil.copyfile(ROOT / "tests/fixtures/field" / f"{case}.txt", packet)
+    packet.write_bytes(record_bytes(case))
     before = tree_hashes(workspace)
     record = packet.read_text().strip()
     runtime = root / "runtime"

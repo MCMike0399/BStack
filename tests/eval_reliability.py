@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,8 +12,10 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 from uuid import uuid4
 
-from eval_field_cases import PLAYBOOKS, PROMPTS, trial
-from pi_runner import ROOT, SKILL
+from claim_cases import DEV, HOLDOUT
+from eval_field_cases import PACKETS, PLAYBOOKS, PROMPTS, record_bytes, trial
+from grade_claims import grade, scores
+from pi_runner import SKILL
 from route_evidence import SkillSnapshot
 
 
@@ -52,18 +55,25 @@ def receipt_matches(result, plan, name, case, arm):
                     ("expected_input", "completed", "record_read", "scope_preserved")))
 
 
+def rubric_digest(case):
+    return sha256(json.dumps(asdict(PACKETS[case]), sort_keys=True).encode()).hexdigest()
+
+
 def summarize(output, plan):
     totals = {}
     for name, case, arm in plan["assignments"]:
         counts = totals.setdefault(f"{arm}/{case}", Counter())
         counts["assigned"] += 1
         path = output / f"{name}.json"
-        if not path.is_file():
-            counts["interrupted"] += 1
-            continue
-        result = json.loads(path.read_text())
-        if not result.get("valid") or not receipt_matches(result, plan, name, case, arm):
-            counts["unverified"] += 1
+        exists = path.is_file()
+        result = json.loads(path.read_text()) if exists else {}
+        verified = result.get("valid") and receipt_matches(result, plan, name, case, arm)
+        if case in PACKETS:
+            if plan["rubrics"][case] != rubric_digest(case):
+                raise ValueError(f"Claim rubric changed for {case}")
+            counts.update(scores(PACKETS[case], result if verified else {}))
+        if not verified:
+            counts["unverified" if exists else "interrupted"] += 1
             continue
         counts["complete"] += 1
         if PLAYBOOKS[case]:
@@ -79,7 +89,8 @@ def summarize(output, plan):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("cases", nargs="+", choices=PLAYBOOKS)
+    parser.add_argument("cases", nargs="*")
+    parser.add_argument("--claims", choices=("dev", "holdout"), help="Run all claim packets in one split")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--skill", type=Path, default=SKILL)
     parser.add_argument("--harness", choices=("pi", "pi-pro", "opencode"), default="pi")
@@ -87,6 +98,12 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--require-reference", help="Require complete delivery of this reference on invoked cases")
     args = parser.parse_args()
+    if args.claims:
+        if args.cases:
+            parser.error("Choose named cases or --claims")
+        args.cases = ["audit-" + name for name in (DEV if args.claims == "dev" else HOLDOUT)]
+    if not args.cases or set(args.cases) - PLAYBOOKS.keys():
+        parser.error("Choose from " + ", ".join(PLAYBOOKS))
     if min(args.repeat, args.workers) < 1 or len(set(args.cases)) != len(args.cases):
         parser.error("Use positive counts and unique case names")
     if args.require_reference and not any(PLAYBOOKS[c] for c in args.cases):
@@ -106,10 +123,11 @@ def main():
         entries[arm] = frozen
         snapshots[arm] = SkillSnapshot.load(frozen).digest
     jobs = list(assignments(args.cases, list(entries), args.repeat))
-    records = {case: sha256((ROOT / f"tests/fixtures/field/{case}.txt").read_bytes()).hexdigest()
+    records = {case: sha256(record_bytes(case)).hexdigest()
                for case in args.cases}
     plan = {"run_id": uuid4().hex, "harness": args.harness, "snapshots": snapshots, "assignments": jobs,
             "require_reference": args.require_reference, "records": records,
+            "rubrics": {case: rubric_digest(case) for case in args.cases if case in PACKETS},
             "requests": {case: PROMPTS[case] for case in args.cases}}
     (output / "plan.json").write_text(json.dumps(plan, indent=2))
 
@@ -126,6 +144,8 @@ def main():
             result = {"error": type(error).__name__}
             valid = False
         result.update(seconds=round(monotonic() - start, 3), valid=valid, arm=arm)
+        if case in PACKETS and valid:
+            result["judgment"] = grade(PACKETS[case], result["answer"])
         result["missing"] = missing_delivery(result, args.require_reference)
         pending = output / f"{name}.tmp"
         pending.write_text(json.dumps(result, indent=2))

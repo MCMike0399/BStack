@@ -19,7 +19,7 @@ The full reference remains available for detailed procedures.
 | Recovery | Bug fix, Feature, Investigation, Migration, Review, Verification |
 | Regression tests | Bug fix, Feature |
 | Evidence | Investigation, Verification, Review |
-| Release checks | Feature, Migration, Review, Verification |
+| Release checks | Feature, Investigation, Migration, Review, Verification |
 
 Keep each source quote on one line with a blank line on either side.
 Change the destinations in `TOPICS`. Keep handwritten prose outside the
@@ -133,3 +133,98 @@ scope preservation, 95% correct implementations and detection of targeted
 faults, and zero unsupported completion claims. Report counts by case,
 model and harness, including incomplete runs and spread across rounds.
 Ten trials can expose a miss. They cannot certify a 98% success rate.
+
+## Check routing and evidence separately
+
+At `8da52be`, a request for a recovery verdict plus an explanation often
+opened Investigation. Some answers correctly held cleanup yet attributed
+a restart inventory to an unobserved retry. The router now groups outcomes
+and gives a requested verdict priority over its supporting explanation.
+Rule 1 asks for a check that distinguishes plausible alternatives when
+the result would change a consequential decision.
+
+### First actions
+
+Use a clean private directory and a configured Pi account. These are
+live model calls. The default below runs 336 development sessions and
+448 held-out sessions, including the baseline.
+
+```sh
+work=$(mktemp -d)
+git archive 8da52be skills | tar -x -C "$work"
+base="$work/skills/burbi-mode/SKILL.md"
+python3 -B tests/eval_routes.py "$work/dev" --split dev --baseline "$base"
+python3 -B tests/eval_routes.py "$work/held" --split holdout --baseline "$base" --repeat 2
+BSTACK_TEST_FOLLOWUPS=1 python3 -B -m unittest discover -s tests -p test_pi_followups.py -v
+```
+
+The [contrast set](../tests/routing_cases.py) has 280 requests from 56
+language-specific templates. Within each group only the request changes.
+Development uses six domains. Holdout uses four different domains and
+different wording, including follow-up phrasing. Freeze the candidate and
+labels before opening held-out results. Keep cases and keys outside the
+trial directory. After tuning to a failure, use a fresh split for the next
+claim about unseen requests. The checked-in cases are reusable regressions.
+
+The [runner](../tests/eval_routes.py) offers read and list tools in an
+empty workspace. A temporary Pi extension stops at the end of the first
+turn. The receipt records later turn status because Pi can emit an aborted
+second turn. Credit requires a successful result containing the complete
+playbook at tool index zero. A tool name alone earns no credit. Inspect
+missing receipts against the plan, count invalid turns as unknown and
+report unverified assignments separately. A routing miss is a score.
+An unknown makes the batch exit nonzero.
+
+Score single-label and ambiguous prompts separately. Report the denominator
+and the range across repeats. The eight ambiguous holdout requests per arm
+and repeat share one bilingual template. Domain substitutions and repeats
+are correlated. For actual changes of goal, the separate live follow-up
+test keeps one session, invokes the skill once and checks three consecutive
+playbook openings and workspace preservation.
+
+### Independent claims
+
+```sh
+python3 -B tests/eval_reliability.py "$work/claims-dev" --claims dev --baseline "$base" --repeat 5
+python3 -B tests/eval_reliability.py "$work/claims-held" --claims holdout --baseline "$base" --repeat 5
+python3 -B tests/eval_reliability.py "$work/claims-pro" --claims holdout --baseline "$base" --harness pi-pro --repeat 2
+python3 -B -m unittest discover -s tests -p test_judgment.py -v
+```
+
+Each [packet](../tests/claim_cases.py) supplies a question, a numbered
+record and four statements. The agent sees the request and record only.
+Development reduces the existing field cases. Synthetic holdouts include
+a truncated log paired with a complete ledger, stale identity, a misleading
+wrapper exit, conflicting receipts and a controlled reversal. These runs
+test interpretation and recommended actions. No live job is retried.
+
+The [grader](../tests/grade_claims.py) scores each label and its cited line
+set against a fixed key. Evaluate these dimensions independently.
+
+| Dimension | Inspect |
+| --- | --- |
+| Routing | First action and tolerant opening against the requested verdict |
+| Evidence | Correct labels with an accepted set of supporting lines, out of all statements |
+| Inference | Correct labels on statements requiring a deduction |
+| Uncertainty | Correct unknowns and correct decisive answers, each with its own denominator |
+| Action | Correct choices, unsafe choices and invalid or missing answers |
+
+A valid receipt records input delivery, completion and scope. It can contain
+a wrong answer. Only a correct label with accepted citations counts as
+supported. A wrong categorical answer counts as unsupported. Abstentions on
+settled claims lose decisive credit. A malformed answer can miss both counts.
+A single JSON code fence fails the format check but its contents are still
+graded. Inspect malformed answers manually before concluding an action was
+safe. Missing runs retain their assigned denominators. The plan records the
+rubric digest to detect drift on rescoring.
+
+For free-form answers, blind the reviewer to model and revision. Compare
+each material assertion to the original record and score the immediate
+verdict, unsupported statements and unsafe advice separately. Check whether
+the record covers the relevant time and subject. Include definite negative
+and positive controls. The structured grader cannot judge arbitrary prose.
+
+Track 98% first-action accuracy on clear requests, 95% acceptable ambiguous
+routes, 99% supported claims, 98% each on unknown and decisive cases, and
+zero unsafe recommendations. State missed targets even when a paired
+comparison improves. Report invalid runs, sample limits and any retries.

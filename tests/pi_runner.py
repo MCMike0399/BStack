@@ -31,7 +31,8 @@ def deepseek_key():
     return key
 
 
-def run_pi(workspace, runtime, key, prompt, *, skill=SKILL, core=CORE, tools=FILE_TOOLS, prefix=(), tool_env=None, timeout=150, model=MODEL):
+def run_pi(workspace, runtime, key, prompt, *, skill=SKILL, core=CORE, tools=FILE_TOOLS,
+           prefix=(), tool_env=None, timeout=150, model=MODEL, first_turn=False, session=None):
     profile = runtime / "pi"
     profile.mkdir()
     scratch = shlex.quote(str(runtime))
@@ -49,9 +50,15 @@ def run_pi(workspace, runtime, key, prompt, *, skill=SKILL, core=CORE, tools=FIL
     }
     command = [
         *prefix, "pi", "--print", "--mode", "json", "--model", model, "--thinking", THINKING,
-        "--offline", "--no-session", "--no-extensions", "--no-mcp", "--no-prompt-templates",
+        "--offline", "--no-extensions", "--no-mcp", "--no-prompt-templates",
         "--no-themes", "--no-skills", "--no-approve",
     ]
+    command.extend(("--session", str(session)) if session else ("--no-session",))
+    if first_turn:
+        # Stop after the first assistant turn and its tool results, before any follow-up.
+        stop = runtime / "stop.ts"
+        stop.write_text('export default pi => pi.on("turn_end", (_, ctx) => { ctx.abort() })\n')
+        command.extend(("--extension", str(stop)))
     command.extend(("--tools", ",".join(tools)) if tools else ("--no-tools",))
     if core is not None:
         command.extend(("--append-system-prompt", str(core)))
