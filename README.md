@@ -3,7 +3,7 @@
 Engineering guidance for coding agents, under design. The aim is engineer-grade output on everyday software work, on any model: turn recurring corrections into design, type, lint, and test checks before prose, and verify on real artifacts.
 
 - [The core](core/instructions.md) is a one-line standing instruction for ordinary requests.
-- [Burbi-mode](skills/burbi-mode/SKILL.md) is the entry point for engineering work, invoked explicitly. It loads whole on each invocation. The entry and selected playbook carry essential checks from the references. A test limits their size and checks the generated text.
+- [Burbi-mode](skills/burbi-mode/SKILL.md) is the entry point for engineering work. Ask the agent to use Burbi-mode by name, or invoke it explicitly. [Loading by name](docs/invocation.md) records the decision and its tests. It loads whole on each invocation. The entry and selected playbook carry essential checks from the references. A test limits their size and checks the generated text.
 
 Development continues on `main`. Pi with DeepSeek V4.1 Flash is the first test environment because it follows wording literally.
 

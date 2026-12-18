@@ -125,7 +125,10 @@ class PlaybookFilesTest(unittest.TestCase):
         self.assertEqual(len(core.splitlines()), 1)
         self.assertTrue(core.strip())
         frontmatter, _, instructions = SKILL.read_text().removeprefix("---\n").partition("\n---\n")
-        self.assertIn("disable-model-invocation: true", frontmatter.splitlines())
+        self.assertIn("Load only when the request names burbi-mode.", frontmatter)
+        self.assertNotIn("disable-model-invocation", frontmatter)
+        policy = (SKILL.parent / "agents/openai.yaml").read_text()
+        self.assertIn("  allow_implicit_invocation: true", policy.splitlines())
         rules = instructions.split("## Engineering rules", 1)[1]
         numbers = [int(number) for number in re.findall(r"^(\d+)\. ", rules, re.M)]
         self.assertTrue(numbers)

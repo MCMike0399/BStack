@@ -34,7 +34,7 @@ When adopting the reference, check fresh Pi sessions for a small refactor, a sha
 
 ## Adopted layout
 
-BStack uses one opt-in skill. The parent [routes to the playbook first](../skills/burbi-mode/SKILL.md#choose-a-playbook), then opens [Architecture](../skills/burbi-mode/references/architecture.md) for an unresolved shared design decision. Five fresh Pi + DeepSeek V4.1 Flash sessions opened the expected playbook from a relocated skill directory. Feature, Refactor, and Migration design cases opened Architecture. A tiny refactor and a disposable prototype skipped it. All five kept their fixture files intact.
+BStack uses one opt-in skill. Since 2026-12-18 a request that names the skill also loads it, as [Loading Burbi-mode by name](invocation.md) records. The parent [routes to the playbook first](../skills/burbi-mode/SKILL.md#choose-a-playbook), then opens [Architecture](../skills/burbi-mode/references/architecture.md) for an unresolved shared design decision. Five fresh Pi + DeepSeek V4.1 Flash sessions opened the expected playbook from a relocated skill directory. Feature, Refactor, and Migration design cases opened Architecture. A tiny refactor and a disposable prototype skipped it. All five kept their fixture files intact.
 
 ## Router prose moved to rows and references
 

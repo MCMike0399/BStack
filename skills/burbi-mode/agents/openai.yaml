@@ -1,0 +1,4 @@
+interface:
+  display_name: "Burbi Mode"
+policy:
+  allow_implicit_invocation: true
