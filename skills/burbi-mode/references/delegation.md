@@ -4,7 +4,8 @@ Choose the role by what the parent needs back. Use only the roles the assignment
 
 | Deliverable | Role |
 | --- | --- |
-| A change or design artifact with an acceptance check | [Worker](../roles/worker.md) |
+| An implementation or other assigned change with an acceptance check | [Worker](../roles/worker.md) |
+| A proposed design or plan for the parent or user to evaluate | [Designer](../roles/designer.md) |
 | An answer assembled from sources, with traceable evidence and coverage gaps | [Researcher](../roles/researcher.md) |
 | An independent judgment on a decision, design, or candidate | [Advisor](../roles/advisor.md) |
 | A result observed by exercising a specified behavior on an identified build | [Verifier](../roles/verifier.md) |

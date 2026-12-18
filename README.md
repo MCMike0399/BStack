@@ -71,7 +71,7 @@ compare English and Spanish requests and grade individual conclusions against nu
 
 ## Delegate work
 
-When delegation is in scope, choose the result the parent needs. A Worker produces a change or design, a Researcher returns sourced findings, an Advisor challenges a decision or candidate, and a Verifier exercises a behavior on a specified build. The [delegation reference](skills/burbi-mode/references/delegation.md) supplies the brief and checks. The assignment and harness determine each delegate’s tools and authority.
+When delegation is in scope, choose the result the parent needs. A Worker produces a change, a Designer proposes a design or plan for the parent or user to evaluate, a Researcher returns sourced findings, an Advisor challenges a decision or candidate, and a Verifier exercises a behavior on a specified build. The [delegation reference](skills/burbi-mode/references/delegation.md) supplies the brief and checks. The assignment and harness determine each delegate’s tools and authority.
 
 ## Try the subagent experiment
 
