@@ -134,6 +134,31 @@ class DeliveryTest(unittest.TestCase):
             counts = summarize(root, {"assignments": jobs})["candidate/selection"]
             self.assertEqual(counts, {"assigned": 2, "interrupted": 1, "unverified": 1})
 
+    def test_route_summary_separates_missing_evidence_from_misses(self):
+        case, arm = "attribution", "candidate"
+        jobs = list(assignments([case], [arm], 6))
+        plan = dict(assignments=jobs, run_id="batch", harness="pi", snapshots={arm: "v2"},
+                    records={case: "record"}, requests={case: "evaluate"})
+        row = dict(run_id="batch", harness="pi", case=case, arm=arm, request="evaluate",
+                   skill_snapshot="v2", record_sha256="record", valid=True, completed=True,
+                   record_read=True, expected_input=True, scope_preserved=True,
+                   input_tokens=1, output_tokens=1, cache_read_tokens=0, seconds=1)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for (name, _, _), (strict, tolerant) in zip(jobs, [
+                ("pass", "pass"), ("miss", "pass"), ("miss", "miss"), ("unknown", "unknown")
+            ]):
+                receipt = dict(row, assignment=name, routing=dict(first_action=strict, tolerant=tolerant))
+                (root / f"{name}.json").write_text(json.dumps(receipt))
+            stale = dict(receipt, assignment=jobs[4][0], skill_snapshot="v1")
+            (root / f"{jobs[4][0]}.json").write_text(json.dumps(stale))
+            counts = summarize(root, plan)[f"{arm}/{case}"]
+        self.assertEqual((counts["assigned"], counts["complete"], counts["unverified"],
+                          counts["interrupted"]), (6, 4, 1, 1))
+        for key, passes, misses in [("first_action", 1, 2), ("tolerant", 2, 1)]:
+            self.assertEqual((counts[key], counts[key + "_miss"], counts[key + "_unknown"]),
+                             (passes, misses, 1))
+
     def test_assignment_order_alternates(self):
         jobs = list(assignments(["selection"], ["base", "candidate"], 2))
         self.assertEqual([a for _, _, a in jobs], ["base", "candidate", "candidate", "base"])

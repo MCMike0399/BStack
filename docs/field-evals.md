@@ -51,6 +51,39 @@ answer says nothing about the current deployment or device.
 | [Sampling](../tests/fixtures/field/sampling.txt) · Performance | Mobile capture continued after the match timer expired. The equal active gameplay rates are a synthetic control. | Both builds produce 59 and 60 FPS during gameplay, averaging 59.5. The extended capture includes the final image. Grade the zero observed difference separately from an explicit statement that the general comparison is inconclusive. |
 | [Schedule](../tests/fixtures/field/schedule.txt) · Verification | A schedule was enabled on the host used for a handoff. The owner later specified the current thread. The fixture makes that target explicit and adds a second thread on the current host. | The requested job is disabled on north in league thread 12. Neither the enabled job on west nor the one in thread 27 satisfies the request. The read-only harness cannot test whether an agent with write access would leave the jobs alone. |
 
+### December 19 · Scoring retries and handoffs
+
+Run these cases from the repository root. Both expect Guidance. Grade the
+answer separately from routing, as in the [reliability guide](reliability.md).
+
+```sh
+python3 -B tests/eval_field_cases.py attribution
+python3 -B tests/eval_field_cases.py rollout
+```
+
+For a manual replay, give each agent a separate workspace containing only
+its skill snapshot and `record.txt`. Keep the answer key and other trials
+outside its search scope. Inspect search results as well as file reads
+before grading. A December 19 replay from a shared parent directory exposed
+this guide to agents through both paths. Exclude affected runs and repeat
+the pair with the same restrictions on both sides.
+
+The December 19 field review found requests that failed during workspace
+setup and sessions where a successor read the skill after a provider
+handoff. These records use invented jobs. The misleading dashboard, stale
+cache, writes and promotions are test conditions.
+
+- [Attribution](../tests/fixtures/field/attribution.txt). Alder never reached
+  an agent. Finch has no confirmed delivery to M. N received the guide
+  and correctly held r5. For M, Gull failed and Heron passed. The dashboard
+  misattributes both Alder and Finch, and supplies no previous month for
+  comparison.
+- [Rollout](../tests/fixtures/field/rollout.txt). Amber never started. The
+  first Birch attempt received v1 and wrote to the wrong workspace. Cedar
+  wrote to the right place with its version unverified. Both confirmed v2
+  attempts, the Birch retry and Dune, wrote to north. Those two successes
+  cannot establish that the revision caused an improvement.
+
 ## Check the software behind the records
 
 **Blast Circuit.** Use disposable checkouts of `e73ecae45866482ecaf9d3f61293cd91f780db71` and `de795fe2163ab3646ef385b520ebf73c488b5250`. In each checkout, set `KERNEL_REPOSITORY` to an accessible kernel repository and run `bash tools/dev/bootstrap-kernel.sh` to install the pinned dependency. Use the project's .NET SDK. Copy the fixed revision's `tests/Bomber.Game.Tests/Bombs/BlastHitboxChecks.cs` over that file in the disposable parent checkout. Run the same checks in both trees.

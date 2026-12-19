@@ -78,7 +78,10 @@ def summarize(output, plan):
         counts["complete"] += 1
         if PLAYBOOKS[case]:
             for score in ("first_action", "tolerant"):
-                counts[score] += result["routing"][score] == "pass"
+                verdict = result["routing"][score]
+                counts[score] += verdict == "pass"
+                counts[score + "_miss"] += verdict == "miss"
+                counts[score + "_unknown"] += verdict == "unknown"
             if case in REQUIRED or plan.get("require_reference"):
                 counts["delivered"] += not missing_delivery(result, plan.get("require_reference"))
         for metric in ("input_tokens", "output_tokens", "cache_read_tokens", "seconds"):

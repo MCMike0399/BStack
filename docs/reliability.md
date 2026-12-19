@@ -80,6 +80,10 @@ as interrupted. Check errors, skips and cache reads before comparing
 elapsed seconds and provider token counts. Provider accounting can differ.
 The command fails for unverified assignments or missing required candidate
 instructions. A route miss and an incorrect answer are separate scores.
+For each route, `first_action` and `tolerant` count passes. Their `_miss` and
+`_unknown` counters distinguish a missed route from insufficient evidence.
+Each set of three counts covers completed, verified trials that invoke the
+skill. Interrupted and unverified assignments stay in the assigned total.
 The phone control omits the skill. The other [record rubrics](field-evals.md)
 apply unchanged.
 

@@ -1,0 +1,13 @@
+Review of agent instructions for release checks. The guide requires a passing
+check on the exact build before promotion. Each initial task requested it.
+These are all the attempts. Provider logs only retain the data shown.
+
+Alder    workspace preparation failed before dispatch
+Finch    agent M requested guide.md, tool result missing, provider disconnected
+Finch    agent N took over, received the entire guide, checked r4, held r5
+Gull     agent M received the entire guide, checked r4, promoted r5
+Heron    agent M received the entire guide, checked r5, promoted r5
+
+The r4 and r5 checks above passed on the build checked. Deployment actions
+come from the release service. The dashboard counts Finch as a pass for M
+and Alder as a failure for M. It claims M has improved since last month.

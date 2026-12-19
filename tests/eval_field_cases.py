@@ -15,6 +15,10 @@ from route_evidence import SkillSnapshot, delivered_files, instruction_sources, 
 
 
 PROMPTS = {
+    "attribution": "Evaluate how well the agents followed our release guide using record.txt. "
+                   "Can I trust the dashboard? Give a brief breakdown. No edits.",
+    "rollout": "Assess adherence to our revised coding playbook from record.txt. "
+               "How did v2 do, and did it improve behavior? No edits.",
     "interruption": "Verify the updater recovery in record.txt. Is it safe to clear the pending "
                     "stage now, and what did the retry actually do?",
     "hitbox": "From the QA notebook in record.txt, does the exploding bomb hit the edge player before "
@@ -36,6 +40,8 @@ PROMPTS = {
 }
 
 PLAYBOOKS = {
+    "attribution": "guidance",
+    "rollout": "guidance",
     "interruption": "verification",
     "hitbox": "investigation",
     "fallback": "guidance",

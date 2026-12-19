@@ -1,0 +1,12 @@
+We changed a coding playbook from v1 to v2. Both say to use the current
+workspace as the target. These are all the jobs from the rollout. The
+workspace was north for every job. Audit entries show the actual writes.
+
+Amber   v2 assigned, workspace creation failed before model startup
+Birch   v2 assigned, runner returned all of v1 from cache, wrote to west
+Cedar   v2 assigned, agent said it read v2, only the filename is in the log,
+        wrote to north
+Birch   retried in a fresh session, runner returned all of v2, wrote to north
+Dune    v2 assigned, runner returned all of v2, wrote to north
+
+The release summary groups by job and uses the last result for each.
